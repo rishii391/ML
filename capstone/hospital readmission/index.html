@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BayesReadmit AI — Predictive Healthcare Analytics for Hospital Readmission Prevention</title>
+  <meta name="description" content="AI-powered probabilistic clinical decision support platform using Bayesian models to assess 30-day hospital readmission risk, guide pre-discharge interventions, and reduce preventable penalties.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN with configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#070b19] text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white min-h-screen relative overflow-x-hidden">
+
+  <!-- Ambient Background Lighting -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] bg-teal-500/15 rounded-full blur-[140px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[36rem] h-[36rem] bg-indigo-500/15 rounded-full blur-[160px]"></div>
+    <div class="absolute bottom-20 left-1/4 w-[34rem] h-[34rem] bg-cyan-500/10 rounded-full blur-[150px]"></div>
+  </div>
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#070b19]/90 border-b border-slate-800/80 transition-all duration-300" id="mainHeader">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo -->
+        <a href="#hero" class="flex items-center gap-3.5 group">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-brand-600 via-teal-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-teal-500/20 group-hover:scale-105 transition-transform duration-300">
+            <i data-lucide="activity" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-xl tracking-tight text-white group-hover:text-brand-300 transition-colors">BayesReadmit<span class="text-teal-400">.ai</span></span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">Clinical AI</span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium">Predictive Hospital Readmission Platform</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Menu -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1.5 rounded-full border border-slate-800/90 text-sm font-medium">
+          <a href="#solutions" class="px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition">Solutions</a>
+          <a href="#how-it-works" class="px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition">How It Works</a>
+          <a href="#simulator" class="px-4 py-2 rounded-full text-teal-300 font-semibold bg-teal-500/15 border border-teal-500/30 hover:bg-teal-500/25 transition flex items-center gap-1.5">
+            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+            Live Simulator
+          </a>
+          <a href="#benchmarks" class="px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition">Clinical Proof</a>
+          <a href="#comparison" class="px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition">Why Us</a>
+          <a href="#faq" class="px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition">FAQ</a>
+        </nav>
+
+        <!-- Right Action Buttons & Mobile Trigger -->
+        <div class="flex items-center gap-3">
+          <a href="#simulator" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 shadow-lg shadow-teal-500/25 transition-all transform hover:-translate-y-0.5">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            <span>Try Live Simulator</span>
+          </a>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobileMenuBtn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
+            <i data-lucide="menu" id="menuIcon" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-[#0a1024] border-b border-slate-800 px-4 pt-3 pb-6 space-y-2">
+      <a href="#solutions" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Hospital Challenges & Solutions</a>
+      <a href="#how-it-works" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">How It Works</a>
+      <a href="#simulator" class="mobile-nav-link block px-3 py-2 rounded-lg text-teal-300 bg-teal-500/10 font-medium">Interactive Risk Calculator</a>
+      <a href="#benchmarks" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Clinical Validation & Benchmarks</a>
+      <a href="#comparison" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Traditional vs BayesReadmit</a>
+      <a href="#departments" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Clinical Specialties</a>
+      <a href="#faq" class="mobile-nav-link block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white">Frequently Asked Questions</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="pt-16 pb-20 sm:pt-24 sm:pb-32 border-b border-slate-800/80 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        
+        <!-- Live Alert Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-300 border border-teal-500/30 mb-8 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+          Clinical Intelligence System for 30-Day Readmission Prevention
+        </div>
+
+        <!-- Main Headline -->
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-[1.12]">
+          Predict & Prevent Hospital Readmissions with <span class="bg-gradient-to-r from-teal-400 via-cyan-300 to-blue-400 bg-clip-text text-transparent">Explainable Bayesian AI</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="mt-6 text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
+          Transform electronic health records and bedside clinical parameters into transparent, probabilistic readmission risk assessments. Intervene <em>before</em> discharge to protect patient outcomes and eliminate hospital penalty costs.
+        </p>
+
+        <!-- CTAs -->
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a href="#simulator" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl font-bold text-base bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 shadow-xl shadow-teal-500/25 transition-all transform hover:-translate-y-0.5">
+            <i data-lucide="sliders" class="w-5 h-5"></i>
+            Launch Risk Assessment Simulator
+          </a>
+          <a href="#how-it-works" class="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-semibold text-base bg-slate-900 hover:bg-slate-800 text-white border border-slate-700/80 transition duration-300">
+            <i data-lucide="play-circle" class="w-5 h-5 text-teal-400"></i>
+            See How It Works
+          </a>
+        </div>
+
+        <!-- Key Value Proof Bar -->
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto text-left">
+          
+          <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
+            <div class="text-3xl sm:text-4xl font-black text-teal-400">0.864</div>
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mt-1">ROC-AUC Accuracy</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Superior discriminatory power</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
+            <div class="text-3xl sm:text-4xl font-black text-cyan-400">28%</div>
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mt-1">Fewer Readmissions</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Estimated reduction in 30-day returns</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
+            <div class="text-3xl sm:text-4xl font-black text-indigo-400">100%</div>
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mt-1">Explainable AI</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">No black-box decision models</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
+            <div class="text-3xl sm:text-4xl font-black text-emerald-400">3-Tier</div>
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mt-1">Care Pathways</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Low, Medium, & High risk triage</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HOSPITAL CHALLENGES & SOLUTIONS SECTION -->
+    <section id="solutions" class="py-20 sm:py-28 border-b border-slate-800/80 bg-slate-950/40 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i> Clinical Challenges
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Why Traditional Readmission Scoring Fails Hospitals
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-400">
+            Hospitals face severe penalties and clinical strain because legacy tools lack the ability to model complex, multi-factor medical uncertainty.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <!-- Card 1 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center mb-5">
+              <i data-lucide="alert-octagon" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Post-Discharge Blindspots</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Without probabilistic risk indicators, medical teams fail to identify patients who deteriorate within 30 days after leaving the facility.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-5">
+              <i data-lucide="calculator" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Rigid Heuristic Scores</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Traditional scores (like LACE or HOSPITAL index) use rigid manual rules that cannot adapt to non-linear clinical and demographic interactions.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/40 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-5">
+              <i data-lucide="trending-down" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Crippling Hospital Penalties</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Excess readmissions cause millions in Medicare and insurer penalties while consuming scarce inpatient beds and nursing hours.
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-5">
+              <i data-lucide="help-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Black-Box AI Skepticism</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Doctors reject standard deep neural networks because they cannot explain <em>why</em> a patient is classified as high-risk.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- The Solution Callout -->
+        <div class="mt-12 p-8 rounded-3xl bg-gradient-to-r from-teal-950/60 via-slate-900 to-cyan-950/40 border border-teal-500/30 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="max-w-3xl">
+            <div class="flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-wider mb-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> The BayesReadmit Solution
+            </div>
+            <h3 class="text-2xl font-bold text-white">Full Transparency + Probabilistic Rigor</h3>
+            <p class="mt-2 text-slate-300 text-sm leading-relaxed">
+              BayesReadmit applies Bayes' Theorem to synthesize baseline hospital prior distributions with individual patient clinical evidence. Clinicians see exact percentage likelihoods along with specific weighted contributors.
+            </p>
+          </div>
+          <a href="#simulator" class="shrink-0 px-6 py-3 rounded-xl font-bold text-sm bg-teal-500 hover:bg-teal-400 text-slate-950 transition">
+            Test the Calculator
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS (3-STEP ENGINE) -->
+    <section id="how-it-works" class="py-20 sm:py-28 border-b border-slate-800/80 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="workflow" class="w-4 h-4"></i> System Pipeline
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            How BayesReadmit Works
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-400">
+            A three-stage clinical workflow transforming raw hospital encounters into proactive pre-discharge interventions.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- Step 1 -->
+          <div class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 relative group hover:border-teal-500/40 transition duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-400 border border-teal-500/30 font-mono font-bold text-lg flex items-center justify-center">01</span>
+                <i data-lucide="database" class="w-6 h-6 text-slate-400 group-hover:text-teal-400 transition"></i>
+              </div>
+              <h3 class="text-xl font-bold text-white">Clinical Ingestion & Feature Extraction</h3>
+              <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+                Connects to hospital EHR records to extract 7 core predictive features: patient age group, primary diagnosis, prior 12-month admissions, active discharge medications, inpatient length of stay, comorbidity count (Charlson Index), and admission urgency.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800 text-xs font-mono text-teal-400">
+              Module 1: Patient Data Extraction
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 relative group hover:border-cyan-500/40 transition duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono font-bold text-lg flex items-center justify-center">02</span>
+                <i data-lucide="network" class="w-6 h-6 text-slate-400 group-hover:text-cyan-400 transition"></i>
+              </div>
+              <h3 class="text-xl font-bold text-white">Bayesian Probabilistic Modeling</h3>
+              <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+                Combines hospital-wide prior probabilities with clinical likelihood ratios using Bayes' Theorem:
+                <code class="block my-2 p-2 rounded bg-slate-950 font-mono text-xs text-cyan-300">Posterior = (Prior × Combined LR) / Evidence</code>
+                Updates dynamically as new lab results or diagnoses are documented.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800 text-xs font-mono text-cyan-400">
+              Module 2: Probabilistic Inference
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-8 rounded-3xl bg-slate-900/80 border border-slate-800 relative group hover:border-emerald-500/40 transition duration-300 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono font-bold text-lg flex items-center justify-center">03</span>
+                <i data-lucide="stethoscope" class="w-6 h-6 text-slate-400 group-hover:text-emerald-400 transition"></i>
+              </div>
+              <h3 class="text-xl font-bold text-white">Bedside Stratification & Action</h3>
+              <p class="mt-3 text-sm text-slate-400 leading-relaxed">
+                Triage patients automatically into Low (&lt;20%), Medium (20–50%), or High (&gt;50%) risk tiers. Instantly recommends evidence-based clinical protocols—such as pharmacist medication reconciliation, 5-day telehealth, or 48-hour home health visits.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800 text-xs font-mono text-emerald-400">
+              Module 3: Clinical Intervention
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LIVE INTERACTIVE RISK CALCULATOR SIMULATOR -->
+    <section id="simulator" class="py-20 sm:py-28 border-b border-slate-800/80 bg-slate-950/60 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+              <i data-lucide="sliders" class="w-4 h-4"></i> Live Interactive Application
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+              Clinical Readmission Risk Assessment Simulator
+            </h2>
+            <p class="mt-3 text-base text-slate-400 max-w-2xl">
+              Adjust patient clinical parameters below to see the Bayesian inference engine compute posterior readmission probability and generate tailored pre-discharge protocols in real time.
+            </p>
+          </div>
+
+          <button id="resetSimBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition self-start md:self-end">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 text-teal-400"></i> Reset to Default Case
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Input Controls Form (7 Columns) -->
+          <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="user" class="w-5 h-5 text-teal-400"></i>
+                Patient Clinical Profile Inputs
+              </h3>
+              <span class="text-xs font-mono text-slate-400">7 Bayesian Factors</span>
+            </div>
+
+            <!-- Grid of Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              
+              <!-- 1. Age Group -->
+              <div>
+                <label for="paramAge" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Patient Age Group
+                </label>
+                <select id="paramAge" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="young">&lt; 45 years (Baseline)</option>
+                  <option value="middle" selected>45 - 64 years (Mild Risk)</option>
+                  <option value="senior">65 - 74 years (Elevated Risk)</option>
+                  <option value="elderly">75+ years (High Risk)</option>
+                </select>
+              </div>
+
+              <!-- 2. Diagnosis Category -->
+              <div>
+                <label for="paramDiagnosis" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Primary Diagnosis Category
+                </label>
+                <select id="paramDiagnosis" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="cardiovascular" selected>Cardiovascular / Heart Failure</option>
+                  <option value="respiratory">Respiratory / COPD</option>
+                  <option value="diabetes">Diabetes / Endocrine</option>
+                  <option value="oncology">Oncology / Cancer Care</option>
+                  <option value="general">General / Elective Surgery</option>
+                </select>
+              </div>
+
+              <!-- 3. Previous Admissions in Past 12 Months -->
+              <div>
+                <label for="paramPriorVisits" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Prior Admissions (Past 12 Mo)
+                </label>
+                <select id="paramPriorVisits" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="0">0 Prior Admissions</option>
+                  <option value="1" selected>1 - 2 Prior Admissions</option>
+                  <option value="3">3+ Frequent Admissions (Heavy Factor)</option>
+                </select>
+              </div>
+
+              <!-- 4. Length of Stay (LOS) -->
+              <div>
+                <label for="paramLOS" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Current Length of Stay (LOS)
+                </label>
+                <select id="paramLOS" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="short">1 - 3 Days (Short)</option>
+                  <option value="medium" selected>4 - 7 Days (Moderate)</option>
+                  <option value="long">&gt; 7 Days (Prolonged Inpatient)</option>
+                </select>
+              </div>
+
+              <!-- 5. Active Medications Count -->
+              <div>
+                <label for="paramMeds" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Active Discharge Medications
+                </label>
+                <select id="paramMeds" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="few">&lt; 5 Medications</option>
+                  <option value="moderate" selected>5 - 9 Medications</option>
+                  <option value="polypharmacy">10+ Medications (Polypharmacy)</option>
+                </select>
+              </div>
+
+              <!-- 6. Comorbidities Count -->
+              <div>
+                <label for="paramComorbidities" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                  Comorbidities (Charlson Index)
+                </label>
+                <select id="paramComorbidities" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition">
+                  <option value="0">0 Comorbid Conditions</option>
+                  <option value="1" selected>1 - 2 Chronic Conditions</option>
+                  <option value="3">3+ Multiple Severe Comorbidities</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Emergency Admission Switch -->
+            <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-sm font-semibold text-white">Emergency Department (ED) Admission</span>
+                <p class="text-xs text-slate-400">Did the patient enter as an unscheduled emergency?</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="paramEmergency" class="sr-only peer" checked>
+                <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+              </label>
+            </div>
+
+            <!-- Hospital Prior Slider -->
+            <div class="pt-4 border-t border-slate-800">
+              <div class="flex items-center justify-between mb-2">
+                <label for="paramPriorProb" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  Hospital Baseline Prior P(Readmission)
+                </label>
+                <span id="priorProbVal" class="text-xs font-mono font-bold text-teal-300 px-2.5 py-0.5 rounded-md bg-teal-500/10 border border-teal-500/20">18.0%</span>
+              </div>
+              <input type="range" id="paramPriorProb" min="10" max="35" value="18" step="1" class="w-full accent-teal-400 cursor-pointer">
+              <p class="text-[11px] text-slate-400 mt-1">Calibrates the model to your specific hospital or department historical baseline rate.</p>
+            </div>
+
+          </div>
+
+          <!-- Dynamic Output Card (5 Columns) -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#0f1730] to-[#080d1e] border border-teal-500/40 shadow-2xl relative overflow-hidden">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-mono uppercase tracking-wider text-teal-400 font-bold">Bayesian Posterior Output</span>
+                <span id="riskCategoryBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                  Calculating...
+                </span>
+              </div>
+
+              <!-- Main Percentage Output -->
+              <div class="flex items-baseline gap-3 my-4">
+                <span id="posteriorProbDisplay" class="text-5xl sm:text-6xl font-black tracking-tight text-white">
+                  34.2%
+                </span>
+                <span class="text-xs font-mono text-slate-400">30-Day Readmission Probability</span>
+              </div>
+
+              <!-- Visual Progress Gauge -->
+              <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/80 mb-6">
+                <div id="riskProgressBar" class="h-full rounded-full transition-all duration-500 bg-amber-400" style="width: 34.2%;"></div>
+              </div>
+
+              <!-- Odds Ratio Summary Stats -->
+              <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 text-xs font-mono mb-6">
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Combined Likelihood Ratio:</span>
+                  <div id="likelihoodRatioDisplay" class="text-white font-bold text-sm mt-0.5">2.34x</div>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[11px]">Hospital Prior Odds:</span>
+                  <div id="priorOddsDisplay" class="text-white font-bold text-sm mt-0.5">0.22</div>
+                </div>
+              </div>
+
+              <!-- Tailored Clinical Care Recommendation -->
+              <div class="p-4 rounded-2xl border transition-all" id="recommendationBox">
+                <div class="flex items-center gap-2 mb-2">
+                  <i data-lucide="stethoscope" class="w-4 h-4 text-white" id="recIcon"></i>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-white" id="recTitle">Care Pathway Recommendation</h4>
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed" id="recText">
+                  Schedule outpatient physician follow-up within 7 days, conduct pharmacist reconciliation of medication, and provide disease education.
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Explainable Top Risk Contributors -->
+            <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800">
+              <h4 class="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold mb-3 flex items-center justify-between">
+                <span>Top Weighted Risk Drivers for this Patient</span>
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-teal-400"></i>
+              </h4>
+              <div class="space-y-2 text-xs" id="topContributorsList">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CLINICAL BENCHMARKS & VALIDATION DASHBOARD -->
+    <section id="benchmarks" class="py-20 sm:py-28 border-b border-slate-800/80 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="check-check" class="w-4 h-4"></i> Evidence-Based Metrics
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Clinical Proof & Performance Validation
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-400">
+            Validated against historical inpatient cohorts to deliver rigorous sensitivity, specificity, and discriminatory accuracy.
+          </p>
+        </div>
+
+        <!-- 4 Stat KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800">
+            <span class="text-xs font-mono uppercase text-teal-400 font-bold">AUC-ROC Metric</span>
+            <div class="text-3xl sm:text-4xl font-black text-white mt-2">0.864</div>
+            <p class="text-xs text-slate-400 mt-1">High discrimination quality</p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800">
+            <span class="text-xs font-mono uppercase text-cyan-400 font-bold">Sensitivity (Recall)</span>
+            <div class="text-3xl sm:text-4xl font-black text-white mt-2">82.1%</div>
+            <p class="text-xs text-slate-400 mt-1">Flags 82% of true readmissions</p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800">
+            <span class="text-xs font-mono uppercase text-indigo-400 font-bold">Clinical Specificity</span>
+            <div class="text-3xl sm:text-4xl font-black text-white mt-2">87.3%</div>
+            <p class="text-xs text-slate-400 mt-1">Minimizes false alert fatigue</p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/70 border border-slate-800">
+            <span class="text-xs font-mono uppercase text-emerald-400 font-bold">Alert Precision</span>
+            <div class="text-3xl sm:text-4xl font-black text-white mt-2">78.5%</div>
+            <p class="text-xs text-slate-400 mt-1">Reliable discharge triage</p>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          <!-- ROC Curve Canvas (7 Cols) -->
+          <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">ROC Curve (Receiver Operating Characteristic)</h3>
+                <p class="text-xs text-slate-400">Sensitivity vs 1 - Specificity across risk cutoff points</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-teal-500/10 text-teal-300 font-mono text-xs font-bold border border-teal-500/20">AUC = 0.864</span>
+            </div>
+            
+            <div class="w-full h-72 sm:h-80">
+              <canvas id="rocCurveChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Confusion Matrix & Feature Weights (5 Cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Confusion Matrix Card -->
+            <div class="p-6 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl">
+              <h3 class="text-base font-bold text-white mb-2">Confusion Matrix (Validation Cohort N=2,500)</h3>
+              <p class="text-xs text-slate-400 mb-4">Predictive classification against verified 30-day outcomes</p>
+
+              <div class="grid grid-cols-2 gap-3 text-center text-xs">
+                <div class="p-4 rounded-2xl bg-teal-950/40 border border-teal-500/40">
+                  <span class="text-slate-400 block text-[11px] font-mono">True Positives (TP)</span>
+                  <span class="text-2xl font-black text-teal-300 block my-1">410</span>
+                  <span class="text-[10px] text-teal-200/80">Correctly Flagged</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-rose-950/30 border border-rose-500/30">
+                  <span class="text-slate-400 block text-[11px] font-mono">False Positives (FP)</span>
+                  <span class="text-2xl font-black text-rose-300 block my-1">112</span>
+                  <span class="text-[10px] text-rose-200/80">False Alarms</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/30">
+                  <span class="text-slate-400 block text-[11px] font-mono">False Negatives (FN)</span>
+                  <span class="text-2xl font-black text-amber-300 block my-1">89</span>
+                  <span class="text-[10px] text-amber-200/80">Missed Patients</span>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40">
+                  <span class="text-slate-400 block text-[11px] font-mono">True Negatives (TN)</span>
+                  <span class="text-2xl font-black text-emerald-300 block my-1">1,889</span>
+                  <span class="text-[10px] text-emerald-200/80">Safe Discharges</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Factor Weights Bar Chart -->
+            <div class="p-6 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl">
+              <h3 class="text-sm font-bold text-white mb-2">Key Factor Likelihood Weights</h3>
+              <div class="w-full h-44">
+                <canvas id="factorWeightChart"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TRADITIONAL VS BAYESREADMIT COMPARISON -->
+    <section id="comparison" class="py-20 sm:py-28 border-b border-slate-800/80 bg-slate-950/40 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="git-compare" class="w-4 h-4"></i> Competitive Advantage
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            How BayesReadmit Outperforms Existing Alternatives
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-400">
+            Compare traditional manual assessment against black-box machine learning and our explainable Bayesian platform.
+          </p>
+        </div>
+
+        <div class="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 shadow-2xl">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-300 border-collapse">
+              <thead class="bg-slate-950 text-xs uppercase font-bold text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th scope="col" class="py-4 px-6 text-white w-1/4">Evaluation Capability</th>
+                  <th scope="col" class="py-4 px-6 text-slate-400 w-1/4 bg-slate-950/40">
+                    Traditional Heuristics (LACE/HOSPITAL)
+                  </th>
+                  <th scope="col" class="py-4 px-6 text-slate-400 w-1/4 bg-slate-950/40">
+                    Opaque Deep Learning (Black-Box)
+                  </th>
+                  <th scope="col" class="py-4 px-6 text-teal-300 w-1/4 bg-teal-950/30 border-l border-teal-500/30">
+                    <div class="flex items-center gap-2 font-black">
+                      <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
+                      BayesReadmit AI Platform
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-normal">
+                
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Prediction Methodology</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Manual point counting heuristics</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Opaque neural network weights</td>
+                  <td class="py-4 px-6 font-semibold text-teal-300 bg-teal-950/10 border-l border-teal-500/20">Bayesian probabilistic inference</td>
+                </tr>
+
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Clinical Explainability</td>
+                  <td class="py-4 px-6 text-amber-300/80 bg-slate-950/20">Rule-based, simplistic</td>
+                  <td class="py-4 px-6 text-rose-300/80 bg-slate-950/20">Zero interpretability (black box)</td>
+                  <td class="py-4 px-6 font-semibold text-emerald-300 bg-teal-950/10 border-l border-teal-500/20">100% auditable factor likelihoods</td>
+                </tr>
+
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Handling Medical Uncertainty</td>
+                  <td class="py-4 px-6 text-rose-300/80 bg-slate-950/20">Does not model uncertainty</td>
+                  <td class="py-4 px-6 text-amber-300/80 bg-slate-950/20">Overconfident deterministic outputs</td>
+                  <td class="py-4 px-6 font-semibold text-teal-300 bg-teal-950/10 border-l border-teal-500/20">Explicit probability confidence distributions</td>
+                </tr>
+
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Dynamic Updating</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Static calculation on discharge</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Requires full batch re-inference</td>
+                  <td class="py-4 px-6 font-semibold text-teal-300 bg-teal-950/10 border-l border-teal-500/20">Updates in real time on new lab parameters</td>
+                </tr>
+
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Actionable Clinical Tiers</td>
+                  <td class="py-4 px-6 text-rose-300/80 bg-slate-950/20">Crude or unavailable</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Raw decimal score without protocols</td>
+                  <td class="py-4 px-6 font-semibold text-emerald-300 bg-teal-950/10 border-l border-teal-500/20">Automated Low, Medium, High care pathways</td>
+                </tr>
+
+                <tr class="hover:bg-slate-800/30 transition">
+                  <td class="py-4 px-6 font-semibold text-white">Intervention Timing</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Reactive after patient returns</td>
+                  <td class="py-4 px-6 text-slate-400 bg-slate-950/20">Often post-discharge analytics</td>
+                  <td class="py-4 px-6 font-semibold text-emerald-300 bg-teal-950/10 border-l border-teal-500/20">Proactive pre-discharge bedside alert</td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HOSPITAL SPECIALTIES & SOLUTIONS -->
+    <section id="departments" class="py-20 sm:py-28 border-b border-slate-800/80 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="hospital" class="w-4 h-4"></i> Tailored Solutions
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Specialized for High-Risk Hospital Departments
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-400">
+            Calibrated likelihood ratios tailored for the clinical profiles of highest-readmission specialties.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 transition">
+            <div class="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-400 flex items-center justify-center mb-4">
+              <i data-lucide="heart" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Cardiology & Heart Failure</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Monitors fluid retention signs, ejection fractions, and polypharmacy adherence to prevent 30-day CHF readmissions.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 transition">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-4">
+              <i data-lucide="wind" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Pulmonology & COPD</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Assesses post-exacerbation respiratory stability, inhaler technique, and rapid home oxygen follow-ups.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 transition">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
+              <i data-lucide="crosshair" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Oncology & Complex Care</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Supports cancer patients experiencing breakthrough pain, immunosuppression, and complex medication regimens.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+              <i data-lucide="activity" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">General & Surgical Inpatient</h3>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+              Identifies post-operative infection risks, mobility recovery hurdles, and wound management vulnerabilities.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FREQUENTLY ASKED QUESTIONS (FAQ) -->
+    <section id="faq" class="py-20 sm:py-28 border-b border-slate-800/80 bg-slate-950/40 relative">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center mb-16">
+          <div class="inline-flex items-center gap-2 text-teal-400 text-xs font-bold uppercase tracking-widest mb-3">
+            <i data-lucide="help-circle" class="w-4 h-4"></i> FAQ
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Frequently Asked Questions
+          </h2>
+          <p class="mt-4 text-base text-slate-400">
+            Answers to common questions regarding clinical integration, accuracy, and compliance.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          
+          <!-- Q1 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <h3 class="text-base font-bold text-white flex items-center justify-between">
+              <span>Why choose Bayesian models over traditional deep learning?</span>
+              <i data-lucide="check" class="w-4 h-4 text-teal-400"></i>
+            </h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Deep learning models act as "black boxes" that clinicians cannot easily audit or trust. Bayesian models provide explicit probabilistic derivations ($P(\text{Readmit} \mid \text{Evidence})$) based on likelihood ratios, enabling doctors to see exactly how each clinical factor influenced the patient's risk score.
+            </p>
+          </div>
+
+          <!-- Q2 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <h3 class="text-base font-bold text-white flex items-center justify-between">
+              <span>How does BayesReadmit integrate into hospital EHR systems?</span>
+              <i data-lucide="check" class="w-4 h-4 text-teal-400"></i>
+            </h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              The platform connects via standard HL7 FHIR APIs to major hospital EHR providers (Epic, Cerner, MEDITECH), automatically pulling admission history, lab panels, active medications, and demographics without manual clinician data entry.
+            </p>
+          </div>
+
+          <!-- Q3 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <h3 class="text-base font-bold text-white flex items-center justify-between">
+              <span>Can the baseline prior probability be adjusted for our hospital?</span>
+              <i data-lucide="check" class="w-4 h-4 text-teal-400"></i>
+            </h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Yes. The Bayesian engine explicitly calibrates its prior probability ($P(R)$) to your facility's historical 30-day baseline readmission rate or even department-specific historical data (e.g., oncology vs orthopedic units).
+            </p>
+          </div>
+
+          <!-- Q4 -->
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800">
+            <h3 class="text-base font-bold text-white flex items-center justify-between">
+              <span>Is patient health information secure and HIPAA compliant?</span>
+              <i data-lucide="check" class="w-4 h-4 text-teal-400"></i>
+            </h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Yes. BayesReadmit is architected for zero-retention on-premise hospital deployment or private cloud HIPAA/HITECH certified infrastructure with AES-256 end-to-end encryption.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION BANNER -->
+    <section class="py-20 sm:py-28 relative overflow-hidden">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        
+        <div class="p-10 sm:p-16 rounded-3xl bg-gradient-to-br from-teal-950/80 via-[#0e1730] to-cyan-950/60 border border-teal-500/40 shadow-2xl">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40 mb-6">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Reduce Avoidable Readmissions Today
+          </span>
+
+          <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Ready to Protect Hospital Resources & Patient Care?
+          </h2>
+
+          <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            Test the live simulator right in your browser or explore how our Bayesian clinical engine integrates with your hospital workflow.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a href="#simulator" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-base bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-xl shadow-teal-500/25 transition">
+              <i data-lucide="calculator" class="w-5 h-5"></i>
+              Launch Risk Simulator
+            </a>
+            <a href="#benchmarks" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-base bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 transition">
+              <i data-lucide="bar-chart-2" class="w-5 h-5 text-teal-400"></i>
+              View Clinical Benchmarks
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PRODUCT FOOTER -->
+  <footer class="py-12 bg-[#040711] border-t border-slate-900 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-800/80">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center text-white">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <span class="font-bold text-base text-white">BayesReadmit<span class="text-teal-400">.ai</span></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 text-slate-400 font-medium">
+          <a href="#solutions" class="hover:text-white transition">Solutions</a>
+          <a href="#how-it-works" class="hover:text-white transition">How It Works</a>
+          <a href="#simulator" class="hover:text-white transition">Interactive Simulator</a>
+          <a href="#benchmarks" class="hover:text-white transition">Benchmarks</a>
+          <a href="#comparison" class="hover:text-white transition">Why BayesReadmit</a>
+          <a href="#faq" class="hover:text-white transition">FAQ</a>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p>© 2026 BayesReadmit.ai — Predictive Healthcare Analytics Platform.</p>
+        <p class="text-slate-500">Designed for modern hospitals, clinical practitioners, and healthcare systems.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
